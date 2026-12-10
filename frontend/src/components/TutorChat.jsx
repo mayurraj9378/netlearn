@@ -1,0 +1,66 @@
+import { useEffect, useRef, useState } from 'react'
+import { ask } from '../api'
+import Markdown from './Markdown'
+
+export default function TutorChat({ conceptSlug }) {
+  const [messages, setMessages] = useState([])
+  const [input, setInput] = useState('')
+  const [level, setLevel] = useState('beginner')
+  const [busy, setBusy] = useState(false)
+  const bottom = useRef(null)
+
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, busy])
+
+  const send = async () => {
+    const q = input.trim()
+    if (!q || busy) return
+    setInput('')
+    setMessages((m) => [...m, { role: 'user', text: q }])
+    setBusy(true)
+    try {
+      const r = await ask(q, conceptSlug, level)
+      setMessages((m) => [...m, { role: 'ai', text: r.answer, sources: r.sources, model: r.model_used }])
+    } catch (e) {
+      setMessages((m) => [...m, { role: 'error', text: e.message }])
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <aside className="flex h-full flex-col rounded-lg border border-slate-800 bg-slate-900">
+      <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2">
+        <h3 className="font-semibold">AI Tutor</h3>
+        <select value={level} onChange={(e) => setLevel(e.target.value)}
+          className="rounded bg-slate-800 px-2 py-1 text-sm">
+          <option value="beginner">Beginner</option>
+          <option value="experienced">Experienced</option>
+        </select>
+      </div>
+      <div className="flex-1 space-y-3 overflow-auto p-4 text-sm">
+        {messages.length === 0 && <p className="text-slate-400">Have a doubt? Ask here. I use the current lesson as context.</p>}
+        {messages.map((m, i) => (
+          <div key={i} className={m.role === 'user' ? 'text-right' : ''}>
+            <div className={`inline-block max-w-full rounded-lg px-3 py-2 text-left ${
+              m.role === 'user' ? 'whitespace-pre-wrap bg-sky-700'
+              : m.role === 'error' ? 'whitespace-pre-wrap bg-red-900' : 'bg-slate-800'}`}>
+              {m.role === 'ai' ? <Markdown>{m.text}</Markdown> : m.text}
+            </div>
+            {m.sources?.length > 0 && (
+              <div className="mt-1 text-xs text-slate-500">Sources: {m.sources.map((s) => s.title).join(', ')} · {m.model}</div>
+            )}
+          </div>
+        ))}
+        {busy && <div className="text-slate-400">Thinking…</div>}
+        <div ref={bottom} />
+      </div>
+      <div className="flex gap-2 border-t border-slate-800 p-3">
+        <input value={input} onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && send()}
+          placeholder="Ask a question…"
+          className="flex-1 rounded bg-slate-800 px-3 py-2 outline-none focus:ring-1 focus:ring-sky-500" />
+        <button onClick={send} disabled={busy} className="rounded bg-sky-600 px-4 py-2 disabled:opacity-50">Ask</button>
+      </div>
+    </aside>
+  )
+}
