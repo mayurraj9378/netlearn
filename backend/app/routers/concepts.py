@@ -2,10 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..aliases import RELATED
 from ..db import get_db
 from ..models import Concept
-from ..schemas import ConceptBrief, ConceptDetail
-from ..search import search_concepts
+from ..schemas import ConceptBrief, ConceptDetail, SearchHit
+from ..search import search_ranked
+from ..semantic import ai_match
 
 router = APIRouter(prefix="/api", tags=["concepts"])
 
@@ -28,6 +30,34 @@ def get_concept(slug: str, db: Session = Depends(get_db)):
     return c
 
 
-@router.get("/search", response_model=list[ConceptBrief])
-def search(q: str = Query(min_length=1, max_length=200), db: Session = Depends(get_db)):
-    return search_concepts(db, q)
+@router.get("/concepts/{slug}/related", response_model=list[ConceptBrief])
+def related(slug: str, db: Session = Depends(get_db)):
+    c = db.scalar(select(Concept).where(Concept.slug == slug))
+    if not c:
+        raise HTTPException(404, "Concept not found")
+    by_slug = {x.slug: x for x in db.scalars(select(Concept)).all()}
+    out = [by_slug[s] for s in RELATED.get(slug, []) if s in by_slug and s != slug]
+    if len(out) < 3:  # fill up with same-category lessons
+        for x in by_slug.values():
+            if x.category == c.category and x.slug != slug and x not in out:
+                out.append(x)
+            if len(out) >= 4:
+                break
+    return out[:4]
+
+
+@router.get("/search", response_model=list[SearchHit])
+def search(
+    q: str = Query(min_length=1, max_length=200),
+    smart: bool = False,
+    db: Session = Depends(get_db),
+):
+    res = search_ranked(db, q)
+    hits = [SearchHit.model_validate(c) for c in res.items[:10]]
+    if smart and (not res.items or not res.strong):
+        ai = ai_match(db, q)
+        if ai:
+            ai_hits = [SearchHit.model_validate(c).model_copy(update={"via": "ai"}) for c in ai]
+            seen = {h.slug for h in ai_hits}
+            hits = ai_hits + [h for h in hits if h.slug not in seen]
+    return hits[:10]

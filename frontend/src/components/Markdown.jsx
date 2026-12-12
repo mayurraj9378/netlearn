@@ -1,5 +1,6 @@
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import remarkBreaks from 'remark-breaks'
 
 // Each renderer drops react-markdown's internal `node` prop before touching the DOM.
 const el = (Tag, cls) => ({ node, ...props }) => <Tag className={cls} {...props} />
@@ -30,10 +31,11 @@ const components = {
   td: el('td', 'border border-slate-700 px-2 py-1 align-top'),
 }
 
-export default function Markdown({ children }) {
+// breaks=true keeps single line breaks (used for lesson text, which is plain text with "-" and "1." lists)
+export default function Markdown({ children, breaks = false }) {
   return (
     <div className="break-words">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={breaks ? [remarkGfm, remarkBreaks] : [remarkGfm]} components={components}>
         {children}
       </ReactMarkdown>
     </div>

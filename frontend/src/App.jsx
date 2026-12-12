@@ -4,22 +4,37 @@ import SearchBar from './components/SearchBar'
 import ConceptView from './components/ConceptView'
 import TutorChat from './components/TutorChat'
 
+const selectCls = 'w-full rounded bg-slate-800 px-2 py-1 text-sm'
+
 export default function App() {
   const [concepts, setConcepts] = useState([])
   const [current, setCurrent] = useState(null)
   const [error, setError] = useState('')
+  const [category, setCategory] = useState('all')
+  const [level, setLevel] = useState('all')
+
+  const open = (slug) =>
+    getConcept(slug)
+      .then((c) => { setCurrent(c); window.location.hash = slug })
+      .catch((e) => setError(e.message))
 
   useEffect(() => {
     listConcepts().then(setConcepts).catch((e) => setError(e.message))
+    const slug = window.location.hash.slice(1)  // deep link: http://localhost:5173/#dns-resolution
+    if (slug) open(slug)
   }, [])
 
-  const open = (slug) => getConcept(slug).then(setCurrent).catch((e) => setError(e.message))
+  const categories = useMemo(() => [...new Set(concepts.map((c) => c.category))].sort(), [concepts])
 
   const grouped = useMemo(() => {
     const g = {}
-    concepts.forEach((c) => { (g[c.category] ||= []).push(c) })
+    concepts
+      .filter((c) => (category === 'all' || c.category === category) && (level === 'all' || c.level === level))
+      .forEach((c) => { (g[c.category] ||= []).push(c) })
     return g
-  }, [concepts])
+  }, [concepts, category, level])
+
+  const shown = Object.values(grouped).reduce((n, items) => n + items.length, 0)
 
   return (
     <div className="flex h-screen flex-col">
@@ -30,6 +45,19 @@ export default function App() {
       {error && <div className="bg-red-900 px-6 py-2 text-sm">API error: {error}</div>}
       <main className="grid min-h-0 flex-1 grid-cols-[16rem_1fr_24rem]">
         <nav className="overflow-auto border-r border-slate-800 p-4">
+          <div className="mb-4 space-y-2">
+            <select value={category} onChange={(e) => setCategory(e.target.value)} className={selectCls}>
+              <option value="all">All categories</option>
+              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select value={level} onChange={(e) => setLevel(e.target.value)} className={selectCls}>
+              <option value="all">All levels</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+            <div className="text-xs text-slate-500">{shown} of {concepts.length} lessons</div>
+          </div>
           {Object.entries(grouped).map(([cat, items]) => (
             <div key={cat} className="mb-4">
               <div className="mb-1 text-xs font-semibold uppercase text-slate-500">{cat}</div>
@@ -42,8 +70,9 @@ export default function App() {
               ))}
             </div>
           ))}
+          {shown === 0 && concepts.length > 0 && <p className="text-sm text-slate-500">No lessons match these filters.</p>}
         </nav>
-        <section className="overflow-auto p-8"><ConceptView concept={current} /></section>
+        <section className="overflow-auto p-8"><ConceptView concept={current} onSelect={open} /></section>
         <div className="min-h-0 p-4"><TutorChat conceptSlug={current?.slug} /></div>
       </main>
     </div>

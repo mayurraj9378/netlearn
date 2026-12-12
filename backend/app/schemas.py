@@ -10,6 +10,10 @@ class ConceptBrief(BaseModel):
     summary: str
 
 
+class SearchHit(ConceptBrief):
+    via: str = "keyword"  # keyword | ai
+
+
 class ConceptDetail(ConceptBrief):
     theory: str
     example: str
