@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { getRelated } from '../api'
 import Diagram from './Diagram'
 import LevelBadge from './LevelBadge'
+import Interactive from './Interactive'
 import Markdown from './Markdown'
+import { FLOWS } from '../visuals/flows'
 
 const Section = ({ title, children }) => (
   <section className="mb-6">
@@ -40,7 +42,8 @@ export default function ConceptView({ concept, onSelect }) {
           <pre className="whitespace-pre-wrap rounded-lg bg-slate-900 p-4 font-mono text-sm">{concept.example}</pre>
         </Section>
       )}
-      {concept.diagram && (
+      <Interactive slug={concept.slug} />
+      {concept.diagram && !FLOWS[concept.slug] && (
         <Section title="Visual">
           <Diagram code={concept.diagram} />
         </Section>

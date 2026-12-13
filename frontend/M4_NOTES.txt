@@ -1,0 +1,9 @@
+M4 patch: interactive visuals (frontend only, no backend or database change)
+
+NEW:      src/components/{Interactive,PacketFlow,SubnetVisualizer}.jsx
+          src/visuals/{flows,subnet}.js and their .test.js files
+REPLACED: package.json (adds an "npm test" script, no new libraries), src/components/ConceptView.jsx
+NOT touched: .env, backend/, your lessons.
+
+After extracting: refresh the browser (Ctrl+F5). The frontend reloads by itself.
+Test: docker compose exec frontend npm test
