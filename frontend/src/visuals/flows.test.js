@@ -24,7 +24,13 @@ test('every flow is well formed', () => {
   }
 })
 
-test('the lessons we animate exist in the topic list or seed lessons', () => {
-  const expected = ['tcp-three-way-handshake', 'dns-resolution', 'mac-addresses-and-arp', 'dhcp', 'icmp-ping-traceroute', 'tls-handshake', 'http-and-https', 'nat-and-pat']
-  for (const slug of expected) assert.ok(FLOWS[slug], slug)
+test('every lesson has an animation', () => {
+  const lessons = [
+    'osi-model', 'tcp-ip-model', 'tcp-three-way-handshake', 'dns-resolution', 'ipv4-addressing', 'subnetting-cidr',
+    'mac-addresses-and-arp', 'ethernet-and-switching', 'vlans-and-trunking', 'ip-routing-basics', 'ospf', 'bgp-basics',
+    'nat-and-pat', 'dhcp', 'icmp-ping-traceroute', 'tcp-vs-udp', 'tcp-flow-and-congestion-control', 'http-and-https',
+    'tls-handshake', 'firewalls-and-acls', 'vpn-basics', 'wifi-basics', 'ipv6-basics',
+  ]
+  assert.equal(lessons.length, 23)
+  for (const slug of lessons) assert.ok(FLOWS[slug], `missing animation for ${slug}`)
 })

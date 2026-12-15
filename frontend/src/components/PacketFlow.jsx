@@ -17,6 +17,29 @@ function edge(from, to) {
   return { x: from.x + dx * s, y: from.y + dy * s }
 }
 
+
+// pick a spot for a packet label (above, below, right or left of the dot) that does not overlap any device box
+function placeLabel(x, y, text, nodes) {
+  const w = text.length * 6.6 + 6
+  const h = 14
+  const options = [
+    { x, y: y - 16, anchor: 'middle' },
+    { x, y: y + 28, anchor: 'middle' },
+    { x: x + 14, y: y + 4, anchor: 'start' },
+    { x: x - 14, y: y + 4, anchor: 'end' },
+  ]
+  for (const o of options) {
+    const l = o.anchor === 'middle' ? o.x - w / 2 : o.anchor === 'start' ? o.x : o.x - w
+    const box = { l, r: l + w, t: o.y - h + 2, b: o.y + 3 }
+    const hitsNode = nodes.some((n) =>
+      box.r > n.x - NODE_W / 2 - 2 && box.l < n.x + NODE_W / 2 + 2 &&
+      box.b > n.y - NODE_H / 2 - 2 && box.t < n.y + NODE_H / 2 + 2)
+    const inside = box.l > 2 && box.r < W - 2 && box.t > 2 && box.b < H - 2
+    if (!hitsNode && inside) return o
+  }
+  return options[0]
+}
+
 const btn = 'rounded bg-slate-800 px-3 py-1 text-sm hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-slate-800'
 
 export default function PacketFlow({ flow, initialStep = 0 }) {
@@ -127,15 +150,16 @@ export default function PacketFlow({ flow, initialStep = 0 }) {
           const p = edge(nodes[a], nodes[b]); const q = edge(nodes[b], nodes[a])
           const x = p.x + (q.x - p.x) * local
           const y = p.y + (q.y - p.y) * local
+          const pos = step.tag ? placeLabel(x, y, step.tag, flow.nodes) : null
           return (
             <g key={`dot${idx}-${i}`}>
               <circle cx={x} cy={y} r="8" fill={color} stroke="#0f172a" strokeWidth="2" />
               {step.tag && (
                 <>
                   {/* dark outline first, then the white text on top (works in every browser) */}
-                  <text x={x} y={Math.max(16, y - 44)} textAnchor="middle" fontSize="11" fontWeight="700" fill="none"
+                  <text x={pos.x} y={pos.y} textAnchor={pos.anchor} fontSize="11" fontWeight="700" fill="none"
                     stroke="#0f172a" strokeWidth="4" strokeLinejoin="round">{step.tag}</text>
-                  <text x={x} y={Math.max(16, y - 44)} textAnchor="middle" fontSize="11" fontWeight="700" fill="#f8fafc">{step.tag}</text>
+                  <text x={pos.x} y={pos.y} textAnchor={pos.anchor} fontSize="11" fontWeight="700" fill="#f8fafc">{step.tag}</text>
                 </>
               )}
             </g>
