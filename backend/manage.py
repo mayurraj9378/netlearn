@@ -8,6 +8,9 @@
   python manage.py approve --all
   python manage.py reject subnetting-cidr    # delete the draft so it can be regenerated
   python manage.py publish                   # load approved lessons into the database
+  python manage.py reports                   # open "flag a problem" reports from learners
+  python manage.py reports --all             # include resolved ones
+  python manage.py resolve 3                 # mark report 3 as fixed
 """
 import argparse
 import sys
@@ -16,7 +19,12 @@ import time
 from app.content import store
 from app.content.generator import generate_lesson
 from app.content.schema import LessonBody
+from datetime import datetime, timezone
+
+from sqlalchemy import select
+
 from app.db import Base, SessionLocal, engine
+from app.models import LessonReport
 
 
 def status(slug: str) -> str:
@@ -82,6 +90,37 @@ def cmd_publish(_):
     print(f"published: {created} created, {updated} updated")
 
 
+def cmd_reports(a):
+    Base.metadata.create_all(engine)
+    with SessionLocal() as db:
+        stmt = select(LessonReport).order_by(LessonReport.created_at.desc())
+        if not a.all:
+            stmt = stmt.where(LessonReport.status == "open")
+        rows = db.scalars(stmt).all()
+    if not rows:
+        print("No reports." if a.all else "No open reports.")
+        return
+    for r in rows:
+        where = r.section + (f" (step {r.step})" if r.step else "")
+        print(f"#{r.id} [{r.status}] {r.concept_slug} / {where}  {r.created_at:%Y-%m-%d %H:%M}")
+        print(f"    {r.message}")
+        if r.context:
+            print(f"    context: {r.context[:300]}")
+        print()
+    print(f"{len(rows)} report(s). Fix the lesson, run `publish`, then `resolve <id>`.")
+
+
+def cmd_resolve(a):
+    with SessionLocal() as db:
+        r = db.get(LessonReport, a.id)
+        if not r:
+            sys.exit(f"No report with id {a.id}")
+        r.status = "resolved"
+        r.resolved_at = datetime.now(timezone.utc)
+        db.commit()
+    print("resolved", a.id)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -97,6 +136,8 @@ def main():
     ap.set_defaults(fn=cmd_approve)
     r = sub.add_parser("reject"); r.add_argument("slug"); r.set_defaults(fn=cmd_reject)
     sub.add_parser("publish").set_defaults(fn=cmd_publish)
+    rp = sub.add_parser("reports"); rp.add_argument("--all", action="store_true"); rp.set_defaults(fn=cmd_reports)
+    rs = sub.add_parser("resolve"); rs.add_argument("id", type=int); rs.set_defaults(fn=cmd_resolve)
     a = p.parse_args()
     if a.cmd == "approve" and not (a.all or a.slug):
         sys.exit("Use approve <slug> or approve --all")

@@ -1,22 +1,30 @@
 import { useEffect, useState } from 'react'
 import { getRelated } from '../api'
 import Diagram from './Diagram'
-import LevelBadge from './LevelBadge'
 import Interactive from './Interactive'
+import LevelBadge from './LevelBadge'
 import Markdown from './Markdown'
+import ReportDialog from './ReportDialog'
 import { FLOWS } from '../visuals/flows'
 
-const Section = ({ title, children }) => (
+const Section = ({ title, onFlag, children }) => (
   <section className="mb-6">
-    <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-sky-400">{title}</h3>
+    <div className="mb-2 flex items-center justify-between">
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-sky-400">{title}</h3>
+      {onFlag && (
+        <button onClick={onFlag} className="text-xs text-slate-500 hover:text-sky-300">⚑ Report</button>
+      )}
+    </div>
     {children}
   </section>
 )
 
 export default function ConceptView({ concept, onSelect }) {
   const [related, setRelated] = useState([])
+  const [dialog, setDialog] = useState(null)
 
   useEffect(() => {
+    setDialog(null)
     if (!concept) { setRelated([]); return }
     let cancelled = false
     getRelated(concept.slug).then((r) => { if (!cancelled) setRelated(r) }).catch(() => setRelated([]))
@@ -34,15 +42,15 @@ export default function ConceptView({ concept, onSelect }) {
       </div>
       <h2 className="mb-2 text-2xl font-bold">{concept.title}</h2>
       <p className="mb-6 text-slate-300">{concept.summary}</p>
-      <Section title="Theory">
+      <Section title="Theory" onFlag={() => setDialog({ section: 'theory' })}>
         <Markdown breaks>{concept.theory}</Markdown>
       </Section>
       {concept.example && (
-        <Section title="Example">
+        <Section title="Example" onFlag={() => setDialog({ section: 'example' })}>
           <pre className="whitespace-pre-wrap rounded-lg bg-slate-900 p-4 font-mono text-sm">{concept.example}</pre>
         </Section>
       )}
-      <Interactive slug={concept.slug} />
+      <Interactive slug={concept.slug} onReport={setDialog} />
       {concept.diagram && !FLOWS[concept.slug] && (
         <Section title="Visual">
           <Diagram code={concept.diagram} />
@@ -60,6 +68,13 @@ export default function ConceptView({ concept, onSelect }) {
           </div>
         </Section>
       )}
+      <div className="mt-8 border-t border-slate-800 pt-4">
+        <button onClick={() => setDialog({ section: 'other' })}
+          className="rounded border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:border-sky-500 hover:text-sky-300">
+          ⚑ Found a mistake? Report a problem with this lesson
+        </button>
+      </div>
+      {dialog && <ReportDialog slug={concept.slug} title={concept.title} initial={dialog} onClose={() => setDialog(null)} />}
     </article>
   )
 }

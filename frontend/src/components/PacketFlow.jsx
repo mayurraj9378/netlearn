@@ -42,7 +42,7 @@ function placeLabel(x, y, text, nodes) {
 
 const btn = 'rounded bg-slate-800 px-3 py-1 text-sm hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-slate-800'
 
-export default function PacketFlow({ flow, initialStep = 0 }) {
+export default function PacketFlow({ flow, initialStep = 0, onReport }) {
   const [idx, setIdx] = useState(initialStep)
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
@@ -178,7 +178,14 @@ export default function PacketFlow({ flow, initialStep = 0 }) {
       </div>
 
       <div className="mt-3 rounded-lg bg-slate-900 p-3">
-        <div className="mb-1 text-xs uppercase tracking-wide text-slate-500">Step {idx + 1} of {flow.steps.length}</div>
+        <div className="mb-1 flex items-center justify-between">
+          <span className="text-xs uppercase tracking-wide text-slate-500">Step {idx + 1} of {flow.steps.length}</span>
+          {onReport && (
+            <button onClick={() => onReport(idx + 1, step.title)} className="text-xs text-slate-500 hover:text-sky-300">
+              ⚑ Report this step
+            </button>
+          )}
+        </div>
         <h5 className="mb-1 font-semibold" style={{ color }}>{step.title}</h5>
         <p className="mb-3 text-sm leading-relaxed text-slate-300">{step.summary}</p>
         {step.fields && (

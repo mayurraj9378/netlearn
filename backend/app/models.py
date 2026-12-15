@@ -21,3 +21,21 @@ class Concept(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
+
+
+class LessonReport(Base):
+    """A learner's 'flag a problem' report about a lesson, section, animation step or tutor answer."""
+
+    __tablename__ = "lesson_reports"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    concept_slug: Mapped[str] = mapped_column(String(120), index=True)
+    section: Mapped[str] = mapped_column(String(30), default="other")
+    step: Mapped[int | None] = mapped_column(nullable=True)           # animation step number, if any
+    message: Mapped[str] = mapped_column(Text)
+    context: Mapped[str] = mapped_column(Text, default="")            # e.g. the tutor answer that was flagged
+    status: Mapped[str] = mapped_column(String(20), default="open", index=True)  # open | resolved
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

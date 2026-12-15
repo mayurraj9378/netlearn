@@ -2,7 +2,10 @@ async function req(path, options) {
   const res = await fetch(path, options)
   if (!res.ok) {
     let msg = res.statusText
-    try { msg = (await res.json()).detail || msg } catch { /* ignore */ }
+    try {
+      const detail = (await res.json()).detail
+      if (typeof detail === 'string') msg = detail
+    } catch { /* ignore */ }
     throw new Error(msg)
   }
   return res.json()
@@ -18,4 +21,10 @@ export const ask = (question, concept_slug, level) =>
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ question, concept_slug, level }),
+  })
+export const report = (slug, body) =>
+  req(`/api/concepts/${slug}/reports`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
   })

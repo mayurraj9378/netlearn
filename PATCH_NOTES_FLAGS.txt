@@ -1,0 +1,12 @@
+"Flag a problem" feature (suggested by a LinkedIn connection)
+
+NEW:      backend/app/routers/reports.py, backend/tests/test_reports.py, frontend/src/components/ReportDialog.jsx
+REPLACED: backend/app/{models,schemas}.py, backend/app/routers/concepts.py, backend/manage.py,
+          frontend/src/api.js, frontend/src/components/{ConceptView,Interactive,PacketFlow,TutorChat}.jsx
+NOT touched: .env, your lessons (backend/content), the lessons already in the database.
+
+A new database table (lesson_reports) is created automatically when the backend starts. Nothing else changes.
+
+After extracting:  docker compose restart backend frontend
+Read reports:      docker compose exec backend python manage.py reports
+Mark as fixed:     docker compose exec backend python manage.py resolve <id>

@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -30,3 +32,18 @@ class AskResponse(BaseModel):
     answer: str
     sources: list[ConceptBrief]
     model_used: str | None = None
+
+
+ReportSection = Literal["theory", "example", "animation", "subnet-tool", "tutor-answer", "other"]
+
+
+class ReportCreate(BaseModel):
+    section: ReportSection = "other"
+    message: str = Field(min_length=5, max_length=1000)
+    context: str = Field(default="", max_length=2000)
+    step: int | None = Field(default=None, ge=1, le=60)
+
+
+class ReportReceipt(BaseModel):
+    id: int
+    status: str = "received"

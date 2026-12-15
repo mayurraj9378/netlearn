@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { ask } from '../api'
 import Markdown from './Markdown'
+import ReportDialog from './ReportDialog'
 
 export default function TutorChat({ conceptSlug }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [level, setLevel] = useState('beginner')
   const [busy, setBusy] = useState(false)
+  const [dialog, setDialog] = useState(null)
   const bottom = useRef(null)
 
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, busy])
@@ -19,7 +21,11 @@ export default function TutorChat({ conceptSlug }) {
     setBusy(true)
     try {
       const r = await ask(q, conceptSlug, level)
-      setMessages((m) => [...m, { role: 'ai', text: r.answer, sources: r.sources, model: r.model_used }])
+      const first = r.sources?.[0]
+      setMessages((m) => [...m, {
+        role: 'ai', text: r.answer, sources: r.sources, model: r.model_used, question: q,
+        reportSlug: conceptSlug || first?.slug, reportTitle: first?.title || conceptSlug,
+      }])
     } catch (e) {
       setMessages((m) => [...m, { role: 'error', text: e.message }])
     } finally {
@@ -49,6 +55,15 @@ export default function TutorChat({ conceptSlug }) {
             {m.sources?.length > 0 && (
               <div className="mt-1 text-xs text-slate-500">Sources: {m.sources.map((s) => s.title).join(', ')} · {m.model}</div>
             )}
+            {m.role === 'ai' && m.reportSlug && (
+              <button className="mt-1 text-xs text-slate-500 hover:text-sky-300"
+                onClick={() => setDialog({
+                  slug: m.reportSlug, title: m.reportTitle, section: 'tutor-answer',
+                  context: `Question: ${m.question}\nAnswer: ${m.text}`,
+                })}>
+                ⚑ Report this answer
+              </button>
+            )}
           </div>
         ))}
         {busy && <div className="text-slate-400">Thinking…</div>}
@@ -61,6 +76,7 @@ export default function TutorChat({ conceptSlug }) {
           className="flex-1 rounded bg-slate-800 px-3 py-2 outline-none focus:ring-1 focus:ring-sky-500" />
         <button onClick={send} disabled={busy} className="rounded bg-sky-600 px-4 py-2 disabled:opacity-50">Ask</button>
       </div>
+      {dialog && <ReportDialog slug={dialog.slug} title={dialog.title} initial={dialog} onClose={() => setDialog(null)} />}
     </aside>
   )
 }
