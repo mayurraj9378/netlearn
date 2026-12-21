@@ -1,0 +1,748 @@
+{
+  "osi-model": [
+    {
+      "q": "Which OSI layer is responsible for routing packets between networks using IP addresses?",
+      "correct": "Network layer (layer 3)",
+      "wrong": [
+        "Data link layer (layer 2)",
+        "Transport layer (layer 4)",
+        "Session layer (layer 5)"
+      ],
+      "explain": "Layer 3 adds IP addresses and lets routers forward packets between networks. Layer 2 only delivers frames on one local link."
+    },
+    {
+      "q": "At which OSI layer do MAC addresses live?",
+      "correct": "Data link layer (layer 2)",
+      "wrong": [
+        "Physical layer (layer 1)",
+        "Network layer (layer 3)",
+        "Transport layer (layer 4)"
+      ],
+      "explain": "The data link layer wraps packets in frames with source and destination MAC addresses for the next hop on the local link."
+    },
+    {
+      "q": "What is the name of the data unit at the transport layer when TCP is used?",
+      "correct": "Segment",
+      "wrong": [
+        "Packet",
+        "Frame",
+        "Bit"
+      ],
+      "explain": "The usual names going down are data, segment (transport), packet (network), frame (data link) and bits (physical)."
+    }
+  ],
+  "tcp-ip-model": [
+    {
+      "q": "In the classic TCP/IP model, how many layers are there?",
+      "correct": "4 (link, internet, transport, application)",
+      "wrong": [
+        "7",
+        "5",
+        "3"
+      ],
+      "explain": "The classic TCP/IP model has four layers. The OSI model has seven. Some textbooks split the link layer in two to get five."
+    },
+    {
+      "q": "In the TCP/IP model, which layer does IP belong to?",
+      "correct": "Internet layer",
+      "wrong": [
+        "Transport layer",
+        "Application layer",
+        "Link layer"
+      ],
+      "explain": "IP provides addressing and routing across networks, which is the job of the internet layer."
+    },
+    {
+      "q": "Which layers does a router use when it forwards a packet?",
+      "correct": "Link and internet layers only",
+      "wrong": [
+        "All four layers",
+        "Only the application layer",
+        "Transport and application layers"
+      ],
+      "explain": "A router removes the link header, reads the IP header to choose the next hop, and builds a new link header. It does not look at TCP or HTTP."
+    }
+  ],
+  "tcp-three-way-handshake": [
+    {
+      "q": "What is the correct order of the TCP three-way handshake?",
+      "correct": "SYN, SYN-ACK, ACK",
+      "wrong": [
+        "SYN, ACK, SYN-ACK",
+        "ACK, SYN, SYN-ACK",
+        "SYN-ACK, SYN, ACK"
+      ],
+      "explain": "The client sends SYN, the server answers SYN-ACK, and the client finishes with ACK. Then the connection is established."
+    },
+    {
+      "q": "Why do both sides exchange sequence numbers during the handshake?",
+      "correct": "So each side knows where the other side's data starts and can detect loss and reordering",
+      "wrong": [
+        "To encrypt the connection",
+        "To choose the fastest route",
+        "To assign an IP address to the client"
+      ],
+      "explain": "Sequence numbers let TCP put data back in order, notice missing pieces and retransmit them."
+    },
+    {
+      "q": "The client's SYN has relative Seq = 0. What Ack value does the server's SYN-ACK carry?",
+      "correct": "1",
+      "wrong": [
+        "0",
+        "2",
+        "100"
+      ],
+      "explain": "A SYN uses up one sequence number, so the server acknowledges the next number it expects: 0 + 1 = 1."
+    }
+  ],
+  "dns-resolution": [
+    {
+      "q": "Which DNS record type maps a name to an IPv4 address?",
+      "correct": "A",
+      "wrong": [
+        "AAAA",
+        "MX",
+        "NS"
+      ],
+      "explain": "An A record holds an IPv4 address. AAAA holds IPv6, MX names the mail server, NS names the name servers."
+    },
+    {
+      "q": "A resolver has nothing cached. Which server does it ask first?",
+      "correct": "A root server",
+      "wrong": [
+        "The domain's authoritative server",
+        "The .com TLD server",
+        "Your default gateway"
+      ],
+      "explain": "The resolver starts at the top: root server, then the TLD server, then the authoritative server for the domain."
+    },
+    {
+      "q": "What does the TTL of a DNS record control?",
+      "correct": "How long the answer may be cached",
+      "wrong": [
+        "How many hops the query may take",
+        "The size of the reply",
+        "Which port the query uses"
+      ],
+      "explain": "A TTL of 300 means resolvers may reuse the answer for 300 seconds before asking again."
+    }
+  ],
+  "ipv4-addressing": [
+    {
+      "q": "Which of these is a private IPv4 address?",
+      "correct": "172.20.5.9",
+      "wrong": [
+        "172.32.0.1",
+        "192.169.1.1",
+        "11.0.0.1"
+      ],
+      "explain": "The private ranges are 10.0.0.0/8, 172.16.0.0/12 (172.16 to 172.31) and 192.168.0.0/16. 172.32 and 192.169 are outside them."
+    },
+    {
+      "q": "What is 127.0.0.1 used for?",
+      "correct": "Loopback: a device talking to itself",
+      "wrong": [
+        "The default gateway",
+        "The broadcast address",
+        "A DHCP server"
+      ],
+      "explain": "Everything in 127.0.0.0/8 is loopback. The packet never leaves the machine, so it is used to test the local network stack."
+    },
+    {
+      "q": "How many bits are in an IPv4 address?",
+      "correct": "32",
+      "wrong": [
+        "48",
+        "64",
+        "128"
+      ],
+      "explain": "An IPv4 address is 32 bits, written as four 8-bit octets in dotted decimal. 48 bits is a MAC address and 128 bits is IPv6."
+    }
+  ],
+  "subnetting-cidr": [
+    {
+      "q": "How many usable host addresses are in a /26 network?",
+      "correct": "62",
+      "wrong": [
+        "64",
+        "60",
+        "30"
+      ],
+      "explain": "A /26 has 6 host bits, so 2^6 = 64 addresses. Subtract the network and broadcast addresses to get 62."
+    },
+    {
+      "q": "What is the subnet mask for /27?",
+      "correct": "255.255.255.224",
+      "wrong": [
+        "255.255.255.192",
+        "255.255.255.240",
+        "255.255.255.248"
+      ],
+      "explain": "/27 means 27 one-bits: 24 for the first three octets and 3 in the last octet (11100000 = 224)."
+    },
+    {
+      "q": "What is the network address of 192.168.10.77/26?",
+      "correct": "192.168.10.64",
+      "wrong": [
+        "192.168.10.0",
+        "192.168.10.77",
+        "192.168.10.128"
+      ],
+      "explain": "A /26 has a block size of 64, so the subnets start at 0, 64, 128 and 192. The address 77 is in the block that starts at 64."
+    },
+    {
+      "q": "What is the broadcast address of 10.1.1.130/25?",
+      "correct": "10.1.1.255",
+      "wrong": [
+        "10.1.1.127",
+        "10.1.1.129",
+        "10.1.1.254"
+      ],
+      "explain": "A /25 has a block size of 128. 130 is in the block 128 to 255, so the network is 10.1.1.128 and the broadcast address is 10.1.1.255."
+    }
+  ],
+  "mac-addresses-and-arp": [
+    {
+      "q": "What does ARP do?",
+      "correct": "Finds the MAC address that belongs to an IP address on the local network",
+      "wrong": [
+        "Finds the IP address that belongs to a domain name",
+        "Assigns IP addresses to devices",
+        "Encrypts traffic on the local network"
+      ],
+      "explain": "ARP answers: who on this LAN has this IP address, and what is your MAC address?"
+    },
+    {
+      "q": "How is an ARP request sent?",
+      "correct": "As a broadcast to every device on the local network",
+      "wrong": [
+        "As a unicast to the DNS server",
+        "As a unicast to the default gateway only",
+        "As a multicast to routers only"
+      ],
+      "explain": "The sender does not know the target's MAC address yet, so it broadcasts the question. Only the owner of the IP address replies."
+    },
+    {
+      "q": "How long is a MAC address?",
+      "correct": "48 bits",
+      "wrong": [
+        "32 bits",
+        "64 bits",
+        "128 bits"
+      ],
+      "explain": "A MAC address is 48 bits, usually written as six hexadecimal pairs such as 00:00:5e:00:53:0a."
+    }
+  ],
+  "ethernet-and-switching": [
+    {
+      "q": "How does a switch learn which port a device is connected to?",
+      "correct": "It reads the source MAC address of incoming frames",
+      "wrong": [
+        "It reads the destination IP address",
+        "It asks a DHCP server",
+        "An administrator must type in every entry"
+      ],
+      "explain": "When a frame arrives, the switch records its source MAC address against the port it arrived on."
+    },
+    {
+      "q": "What does a switch do with a frame whose destination MAC address is not in its table?",
+      "correct": "Floods it out of every port except the one it arrived on",
+      "wrong": [
+        "Drops it",
+        "Sends it only to the router",
+        "Sends it back to the sender"
+      ],
+      "explain": "Flooding makes sure the frame reaches its destination. The reply then teaches the switch where that device is."
+    },
+    {
+      "q": "On a normal switch, each port is its own what?",
+      "correct": "Collision domain",
+      "wrong": [
+        "Broadcast domain",
+        "VLAN",
+        "IP subnet"
+      ],
+      "explain": "Each switch port is a separate collision domain. By default, all ports are still in one broadcast domain."
+    }
+  ],
+  "vlans-and-trunking": [
+    {
+      "q": "What does a VLAN do?",
+      "correct": "Splits one physical switch into separate broadcast domains",
+      "wrong": [
+        "Makes the cable faster",
+        "Encrypts all traffic on the switch",
+        "Replaces the need for IP addresses"
+      ],
+      "explain": "VLANs create separate logical networks on the same hardware. Broadcasts stay inside their own VLAN."
+    },
+    {
+      "q": "Which standard adds a VLAN tag to frames on a trunk link?",
+      "correct": "802.1Q",
+      "wrong": [
+        "802.11",
+        "802.3",
+        "802.1X"
+      ],
+      "explain": "802.1Q inserts a tag with the VLAN ID. 802.11 is Wi-Fi, 802.3 is Ethernet and 802.1X is port authentication."
+    },
+    {
+      "q": "What is needed for devices in different VLANs to communicate?",
+      "correct": "A router or layer 3 switch to route between them",
+      "wrong": [
+        "A longer cable",
+        "A second switch only",
+        "A faster network card"
+      ],
+      "explain": "Different VLANs are different subnets, so traffic between them must be routed."
+    }
+  ],
+  "ip-routing-basics": [
+    {
+      "q": "A router has routes for 10.0.0.0/8 and 10.1.0.0/16. Which one does it use for a packet to 10.1.2.3?",
+      "correct": "10.1.0.0/16, the longest prefix match",
+      "wrong": [
+        "10.0.0.0/8",
+        "Both at the same time",
+        "Whichever route was added first"
+      ],
+      "explain": "When several routes match, the router chooses the most specific one, which is the one with the longest prefix."
+    },
+    {
+      "q": "What does a router do to a packet's TTL when it forwards it?",
+      "correct": "Subtracts 1",
+      "wrong": [
+        "Adds 1",
+        "Resets it to 64",
+        "Leaves it unchanged"
+      ],
+      "explain": "TTL falls by one at every router. When it reaches 0 the packet is dropped, which stops packets from looping forever."
+    },
+    {
+      "q": "A host wants to reach an address on a different network. Where does it send the frame?",
+      "correct": "To its default gateway (the router)",
+      "wrong": [
+        "Directly to the destination's MAC address",
+        "To every device as a broadcast",
+        "To the DNS server"
+      ],
+      "explain": "The IP destination stays the same, but the Ethernet destination is the gateway's MAC address. The router takes over from there."
+    }
+  ],
+  "ospf": [
+    {
+      "q": "What kind of routing protocol is OSPF?",
+      "correct": "Link-state",
+      "wrong": [
+        "Distance-vector",
+        "Path-vector",
+        "Static"
+      ],
+      "explain": "OSPF routers share the state of their links, build the same map, and compute the shortest path from it."
+    },
+    {
+      "q": "How does OSPF choose the best path?",
+      "correct": "The path with the lowest total cost",
+      "wrong": [
+        "The path with the fewest hops, always",
+        "The path through the newest router",
+        "The path with the most routers"
+      ],
+      "explain": "OSPF adds up link costs, which are usually based on bandwidth. Hop count alone is how RIP chooses."
+    },
+    {
+      "q": "What do OSPF routers send to discover neighbours?",
+      "correct": "Hello packets",
+      "wrong": [
+        "ARP requests",
+        "TCP SYN segments",
+        "DHCP Discover messages"
+      ],
+      "explain": "OSPF sends Hello packets to 224.0.0.5. Routers that hear each other become neighbours."
+    }
+  ],
+  "bgp-basics": [
+    {
+      "q": "BGP is mainly used to exchange routes between what?",
+      "correct": "Autonomous systems, such as ISPs and large networks",
+      "wrong": [
+        "Switches in the same LAN",
+        "Hosts and DHCP servers",
+        "VLANs on one switch"
+      ],
+      "explain": "BGP is the routing protocol of the internet. It connects separate networks, each with its own AS number."
+    },
+    {
+      "q": "Which transport does BGP use?",
+      "correct": "TCP port 179",
+      "wrong": [
+        "UDP port 179",
+        "TCP port 80",
+        "UDP port 53"
+      ],
+      "explain": "BGP neighbours open a TCP connection on port 179, which gives reliable delivery of route updates."
+    },
+    {
+      "q": "What does the AS_PATH attribute list?",
+      "correct": "The autonomous systems a route has passed through",
+      "wrong": [
+        "The switches on the local network",
+        "The DNS servers used",
+        "The cost of each link"
+      ],
+      "explain": "Each AS adds its own number as it passes a route on. A shorter AS_PATH is usually preferred and loops are detected."
+    }
+  ],
+  "nat-and-pat": [
+    {
+      "q": "What is the main reason NAT is used?",
+      "correct": "Many private devices can share a few public IPv4 addresses",
+      "wrong": [
+        "It encrypts all traffic",
+        "It makes the internet faster",
+        "It replaces DNS"
+      ],
+      "explain": "NAT helped stretch the limited IPv4 address space. It is not a security feature on its own."
+    },
+    {
+      "q": "How does PAT tell the replies for different internal hosts apart?",
+      "correct": "By using a different source port for each connection",
+      "wrong": [
+        "By using different MAC addresses",
+        "By the TTL value",
+        "By the packet size"
+      ],
+      "explain": "The router maps each inside address and port to a different outside port, and uses that table to translate replies back."
+    },
+    {
+      "q": "A packet arrives from the internet and matches no entry in the NAT table. What normally happens?",
+      "correct": "It is dropped",
+      "wrong": [
+        "It is sent to the first device on the network",
+        "It is broadcast to all devices",
+        "It is converted to IPv6"
+      ],
+      "explain": "The router does not know which inside host it belongs to. This is why NAT also blocks unsolicited incoming traffic."
+    }
+  ],
+  "dhcp": [
+    {
+      "q": "What is the order of DHCP messages?",
+      "correct": "Discover, Offer, Request, Acknowledge",
+      "wrong": [
+        "Request, Offer, Discover, Acknowledge",
+        "Offer, Discover, Acknowledge, Request",
+        "Discover, Request, Offer, Acknowledge"
+      ],
+      "explain": "DORA: the client discovers a server, the server offers an address, the client requests it, the server acknowledges."
+    },
+    {
+      "q": "Why is the DHCP Discover message a broadcast?",
+      "correct": "The client has no IP address yet and does not know the server's address",
+      "wrong": [
+        "Broadcasts are encrypted",
+        "DHCP servers cannot receive unicast packets",
+        "It saves battery"
+      ],
+      "explain": "A new device knows nothing about the network, so it shouts to everyone. A DHCP server answers."
+    },
+    {
+      "q": "Which UDP ports does DHCP use?",
+      "correct": "67 for the server and 68 for the client",
+      "wrong": [
+        "53 and 80",
+        "20 and 21",
+        "25 and 110"
+      ],
+      "explain": "The DHCP server listens on UDP 67, and the client uses UDP 68."
+    }
+  ],
+  "icmp-ping-traceroute": [
+    {
+      "q": "Which messages does ping use?",
+      "correct": "ICMP Echo Request and Echo Reply",
+      "wrong": [
+        "TCP SYN and SYN-ACK",
+        "DNS query and response",
+        "ARP request and reply"
+      ],
+      "explain": "Ping sends an ICMP Echo Request and waits for an Echo Reply to test reachability and measure delay."
+    },
+    {
+      "q": "Traceroute discovers each hop by sending packets with an increasing what?",
+      "correct": "TTL",
+      "wrong": [
+        "Packet size",
+        "Sequence number",
+        "Checksum"
+      ],
+      "explain": "With TTL 1 the first router replies, with TTL 2 the second router replies, and so on, until the destination is reached."
+    },
+    {
+      "q": "When does a router send an ICMP Time Exceeded message?",
+      "correct": "When a packet's TTL reaches 0",
+      "wrong": [
+        "When the destination port is closed",
+        "When the link is down",
+        "When a DNS name is not found"
+      ],
+      "explain": "The router drops the packet and tells the sender. Traceroute uses these messages to learn the address of each hop."
+    }
+  ],
+  "tcp-vs-udp": [
+    {
+      "q": "Which protocol provides reliable, ordered delivery?",
+      "correct": "TCP",
+      "wrong": [
+        "UDP",
+        "ICMP",
+        "ARP"
+      ],
+      "explain": "TCP numbers its data, acknowledges it and retransmits what is lost. UDP does none of that."
+    },
+    {
+      "q": "Which is usually the better fit for a live video call, where a late packet is useless?",
+      "correct": "UDP",
+      "wrong": [
+        "TCP, because it never loses data",
+        "FTP",
+        "ICMP"
+      ],
+      "explain": "Waiting for a retransmission would add delay. For live media it is better to skip a lost packet."
+    },
+    {
+      "q": "Which transport and port does a normal small DNS query use?",
+      "correct": "UDP port 53",
+      "wrong": [
+        "TCP port 80",
+        "UDP port 67",
+        "TCP port 25"
+      ],
+      "explain": "DNS queries are small, so UDP port 53 is used. TCP port 53 is used for large answers and zone transfers."
+    }
+  ],
+  "tcp-flow-and-congestion-control": [
+    {
+      "q": "What happens to the congestion window during slow start?",
+      "correct": "It roughly doubles every round trip",
+      "wrong": [
+        "It stays at one segment",
+        "It grows by one segment per round trip only",
+        "It shrinks every round trip"
+      ],
+      "explain": "Each ACK adds one segment, so the window doubles every round trip until loss or the threshold is reached."
+    },
+    {
+      "q": "TCP detects packet loss, for example with 3 duplicate ACKs. What does it normally do?",
+      "correct": "Reduces its sending rate by cutting the congestion window",
+      "wrong": [
+        "Sends faster to make up for the loss",
+        "Switches to UDP",
+        "Closes the connection immediately"
+      ],
+      "explain": "Loss is the signal for congestion, so TCP backs off sharply and then grows again more carefully."
+    },
+    {
+      "q": "What is the receive window used for?",
+      "correct": "Flow control: it tells the sender how much data the receiver can accept",
+      "wrong": [
+        "Choosing the route",
+        "Encrypting the data",
+        "Measuring congestion in the network"
+      ],
+      "explain": "The receive window stops a fast sender from overwhelming a slow receiver. Congestion control protects the network instead."
+    }
+  ],
+  "http-and-https": [
+    {
+      "q": "What does the HTTP status code 404 mean?",
+      "correct": "The requested resource was not found",
+      "wrong": [
+        "A server error",
+        "A redirect",
+        "The request succeeded"
+      ],
+      "explain": "4xx codes mean the client made a bad request. 404 means the server has nothing at that address."
+    },
+    {
+      "q": "What does HTTPS add to HTTP?",
+      "correct": "Encryption and server authentication using TLS",
+      "wrong": [
+        "Faster page loads",
+        "Automatic compression",
+        "A new set of status codes"
+      ],
+      "explain": "HTTPS is HTTP carried inside a TLS connection, so it cannot be read or changed on the way, and the server proves its identity."
+    },
+    {
+      "q": "Which port does HTTPS use by default?",
+      "correct": "443",
+      "wrong": [
+        "80",
+        "8080",
+        "22"
+      ],
+      "explain": "HTTPS uses TCP port 443. Plain HTTP uses port 80 and SSH uses port 22."
+    }
+  ],
+  "tls-handshake": [
+    {
+      "q": "What does the server's certificate prove?",
+      "correct": "That the server's public key belongs to the domain, vouched for by a trusted certificate authority",
+      "wrong": [
+        "That the website is free of viruses",
+        "That the server is fast",
+        "That the user's password is correct"
+      ],
+      "explain": "The browser checks the certificate chain, the domain name and the dates. It does not say anything about the site's content."
+    },
+    {
+      "q": "How many round trips does a normal TLS 1.3 handshake need before application data can be sent?",
+      "correct": "One",
+      "wrong": [
+        "Three",
+        "Five",
+        "None, it always needs zero"
+      ],
+      "explain": "TLS 1.3 sends the key share in the first message, so the handshake takes one round trip."
+    },
+    {
+      "q": "After the handshake, what is the bulk data encrypted with?",
+      "correct": "Symmetric session keys",
+      "wrong": [
+        "The server's private key only",
+        "No encryption",
+        "The user's password"
+      ],
+      "explain": "The key exchange agrees on shared symmetric keys. They are much faster than public-key encryption for large amounts of data."
+    }
+  ],
+  "firewalls-and-acls": [
+    {
+      "q": "In which order are firewall or ACL rules checked?",
+      "correct": "Top to bottom, and the first match wins",
+      "wrong": [
+        "Bottom to top",
+        "All rules are checked and the majority wins",
+        "In random order"
+      ],
+      "explain": "This is why rule order matters: a broad rule above a specific one can hide it."
+    },
+    {
+      "q": "What is an implicit deny?",
+      "correct": "Traffic that matches no rule is dropped",
+      "wrong": [
+        "The first rule always denies traffic",
+        "Every packet is allowed unless blocked",
+        "Only TCP traffic is blocked"
+      ],
+      "explain": "Most firewalls end the rule list with a hidden deny-all, so anything not explicitly allowed is blocked."
+    },
+    {
+      "q": "How is a stateful firewall different from a stateless ACL?",
+      "correct": "It automatically allows replies to connections it has allowed",
+      "wrong": [
+        "It ignores port numbers",
+        "It only works with UDP",
+        "It remembers nothing about connections"
+      ],
+      "explain": "A stateful firewall keeps a connection table, so return traffic does not need its own rule."
+    }
+  ],
+  "vpn-basics": [
+    {
+      "q": "What does a VPN tunnel do to your packets?",
+      "correct": "Encrypts them and wraps them inside new packets addressed to the VPN gateway",
+      "wrong": [
+        "Makes them smaller so they travel faster",
+        "Changes your MAC address",
+        "Splits them across several ISPs"
+      ],
+      "explain": "The inner packet is encrypted and carried as the payload of an outer packet. Eavesdroppers only see the outer packet."
+    },
+    {
+      "q": "Which of these are VPN technologies?",
+      "correct": "IPsec and WireGuard",
+      "wrong": [
+        "DHCP and DNS",
+        "ARP and ICMP",
+        "HTTP and FTP"
+      ],
+      "explain": "IPsec, WireGuard and OpenVPN are common VPN technologies. The others serve different purposes."
+    },
+    {
+      "q": "What can someone watching the internet connection see inside a VPN tunnel?",
+      "correct": "Only encrypted data between you and the VPN gateway",
+      "wrong": [
+        "The websites you visit",
+        "Your passwords",
+        "The contents of the inner packets"
+      ],
+      "explain": "The inner packets and their destinations are hidden by the encryption."
+    }
+  ],
+  "wifi-basics": [
+    {
+      "q": "What is the name of a Wi-Fi network called?",
+      "correct": "SSID",
+      "wrong": [
+        "BSSID",
+        "MAC",
+        "VLAN ID"
+      ],
+      "explain": "The SSID is the network name you pick from the list. The BSSID is the access point's MAC address."
+    },
+    {
+      "q": "Compared with 5 GHz, 2.4 GHz Wi-Fi usually has what?",
+      "correct": "Longer range but more interference",
+      "wrong": [
+        "Shorter range and less interference",
+        "Shorter range and higher speeds",
+        "Exactly the same range"
+      ],
+      "explain": "Lower frequencies pass through walls better, but 2.4 GHz is crowded and has fewer channels."
+    },
+    {
+      "q": "What does the WPA2 four-way handshake achieve?",
+      "correct": "It creates a fresh session key without sending the password over the air",
+      "wrong": [
+        "It sends the password in clear text",
+        "It assigns an IP address",
+        "It chooses the Wi-Fi channel"
+      ],
+      "explain": "Both sides combine the password with random numbers to make a key. A wrong password makes the handshake fail."
+    }
+  ],
+  "ipv6-basics": [
+    {
+      "q": "How long is an IPv6 address?",
+      "correct": "128 bits",
+      "wrong": [
+        "32 bits",
+        "64 bits",
+        "256 bits"
+      ],
+      "explain": "IPv6 addresses are 128 bits, written in hexadecimal, for example 2001:db8::1."
+    },
+    {
+      "q": "An address that starts with fe80:: is what type?",
+      "correct": "Link-local",
+      "wrong": [
+        "Global unicast",
+        "Multicast",
+        "Loopback"
+      ],
+      "explain": "fe80::/10 addresses are valid only on the local link. Every IPv6 interface gives itself one."
+    },
+    {
+      "q": "How can a device build its own IPv6 address without a DHCP server?",
+      "correct": "From the network prefix in the router's advertisement plus its own interface ID",
+      "wrong": [
+        "By asking the DNS server",
+        "By using ARP",
+        "By asking the NAT router for one"
+      ],
+      "explain": "This is stateless address autoconfiguration (SLAAC). The router advertises the prefix and the device adds its own ID."
+    }
+  ]
+}

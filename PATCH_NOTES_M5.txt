@@ -1,0 +1,12 @@
+M5: agentic tutor with tools. APPLY THE M7 PATCH FIRST, then this one (this patch builds on M7's files).
+
+NEW:      backend/app/agent.py, backend/app/tools.py, backend/tests/test_tools.py, backend/tests/test_agent.py
+REPLACED: backend/app/{tutor,config,llm,schemas}.py, backend/app/routers/tutor.py, backend/tests/conftest.py,
+          frontend/src/api.js, frontend/src/App.jsx, frontend/src/components/{TutorChat,Quiz}.jsx
+NOT touched: .env, your lessons, the database. No new libraries. No database change.
+
+Optional settings for .env (defaults are fine):  AGENT_ENABLED=true   AGENT_MAX_STEPS=4
+Set AGENT_ENABLED=false to switch back to the plain tutor without tools.
+
+After extracting:  docker compose restart backend frontend
+Tests:  docker compose exec backend pytest -q     and     docker compose exec frontend npm test

@@ -19,7 +19,7 @@ const Section = ({ title, onFlag, children }) => (
   </section>
 )
 
-export default function ConceptView({ concept, onSelect }) {
+export default function ConceptView({ concept, onSelect, onQuiz }) {
   const [related, setRelated] = useState([])
   const [dialog, setDialog] = useState(null)
 
@@ -66,6 +66,14 @@ export default function ConceptView({ concept, onSelect }) {
               </button>
             ))}
           </div>
+        </Section>
+      )}
+      {onQuiz && (
+        <Section title="Test yourself">
+          <button onClick={() => onQuiz(concept.slug)}
+            className="rounded bg-sky-700 px-4 py-2 text-sm font-medium hover:bg-sky-600">
+            Take a 5-question quiz on this lesson
+          </button>
         </Section>
       )}
       <div className="mt-8 border-t border-slate-800 pt-4">

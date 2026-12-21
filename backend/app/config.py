@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     llm_model: str = "groq/llama-3.3-70b-versatile"
     llm_fallbacks: str = ""
     ollama_api_base: str = "http://localhost:11434"
+    agent_enabled: bool = True      # tutor may call tools (subnet calculator, quiz, lesson lookup)
+    agent_max_steps: int = 4        # max tool-calling rounds per question
 
     @property
     def cors_list(self) -> list[str]:

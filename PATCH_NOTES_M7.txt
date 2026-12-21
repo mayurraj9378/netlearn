@@ -1,0 +1,11 @@
+M7: quizzes and subnetting practice
+
+NEW:      backend/app/quiz.py, backend/app/routers/quiz.py, backend/content/quizzes.json, backend/tests/test_quiz.py,
+          frontend/src/components/{Practice,Quiz,SubnetDrill}.jsx, frontend/src/visuals/{drills,progress}.js and their .test.js files
+REPLACED: backend/app/schemas.py, backend/app/routers/concepts.py, backend/manage.py,
+          frontend/src/api.js, frontend/src/App.jsx, frontend/src/components/ConceptView.jsx
+NOT touched: .env, your lessons, the database. No new libraries. No database change.
+
+After extracting:  docker compose restart backend frontend
+Check the quiz bank:  docker compose exec backend python manage.py quizcheck
+Tests:  docker compose exec backend pytest -q     and     docker compose exec frontend npm test

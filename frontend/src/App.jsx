@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { getConcept, listConcepts } from './api'
 import SearchBar from './components/SearchBar'
 import ConceptView from './components/ConceptView'
+import Practice from './components/Practice'
 import TutorChat from './components/TutorChat'
 
 const selectCls = 'w-full rounded bg-slate-800 px-2 py-1 text-sm'
@@ -12,10 +13,12 @@ export default function App() {
   const [error, setError] = useState('')
   const [category, setCategory] = useState('all')
   const [level, setLevel] = useState('all')
+  const [mode, setMode] = useState('learn')   // learn | practice
+  const [quizSlug, setQuizSlug] = useState(null)
 
   const open = (slug) =>
     getConcept(slug)
-      .then((c) => { setCurrent(c); window.location.hash = slug })
+      .then((c) => { setCurrent(c); setMode('learn'); window.location.hash = slug })
       .catch((e) => setError(e.message))
 
   useEffect(() => {
@@ -41,8 +44,21 @@ export default function App() {
       <header className="flex items-center gap-6 border-b border-slate-800 px-6 py-3">
         <h1 className="text-xl font-bold text-sky-400">NetLearn</h1>
         <SearchBar onSelect={open} />
+        <nav className="ml-auto flex gap-1">
+          {[['learn', 'Learn'], ['practice', 'Practice']].map(([m, label]) => (
+            <button key={m} onClick={() => { setMode(m); if (m === 'practice') setQuizSlug(null) }}
+              className={`rounded px-3 py-1 text-sm font-medium ${mode === m ? 'bg-sky-700 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
+              {label}
+            </button>
+          ))}
+        </nav>
       </header>
       {error && <div className="bg-red-900 px-6 py-2 text-sm">API error: {error}</div>}
+      {mode === 'practice' ? (
+        <main className="min-h-0 flex-1 overflow-auto p-8">
+          <Practice key={quizSlug || 'practice'} initialQuiz={quizSlug} onOpenLesson={open} />
+        </main>
+      ) : (
       <main className="grid min-h-0 flex-1 grid-cols-[16rem_1fr_24rem]">
         <nav className="overflow-auto border-r border-slate-800 p-4">
           <div className="mb-4 space-y-2">
@@ -72,9 +88,10 @@ export default function App() {
           ))}
           {shown === 0 && concepts.length > 0 && <p className="text-sm text-slate-500">No lessons match these filters.</p>}
         </nav>
-        <section className="overflow-auto p-8"><ConceptView concept={current} onSelect={open} /></section>
-        <div className="min-h-0 p-4"><TutorChat conceptSlug={current?.slug} /></div>
+        <section className="overflow-auto p-8"><ConceptView concept={current} onSelect={open} onQuiz={(slug) => { setQuizSlug(slug); setMode('practice') }} /></section>
+        <div className="min-h-0 p-4"><TutorChat conceptSlug={current?.slug} onOpenLesson={open} /></div>
       </main>
+      )}
     </div>
   )
 }

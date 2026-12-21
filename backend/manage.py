@@ -11,6 +11,7 @@
   python manage.py reports                   # open "flag a problem" reports from learners
   python manage.py reports --all             # include resolved ones
   python manage.py resolve 3                 # mark report 3 as fixed
+  python manage.py quizcheck                 # validate content/quizzes.json after you edit it
 """
 import argparse
 import sys
@@ -121,6 +122,19 @@ def cmd_resolve(a):
     print("resolved", a.id)
 
 
+def cmd_quizcheck(_):
+    from app import quiz
+
+    data = quiz.load()
+    errors = quiz.validate(data)
+    for e in errors:
+        print("PROBLEM:", e)
+    total = sum(len(v) for v in data.values())
+    print(f"{len(data)} lessons, {total} questions, {len(errors)} problem(s)")
+    if errors:
+        sys.exit(1)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -137,6 +151,7 @@ def main():
     r = sub.add_parser("reject"); r.add_argument("slug"); r.set_defaults(fn=cmd_reject)
     sub.add_parser("publish").set_defaults(fn=cmd_publish)
     rp = sub.add_parser("reports"); rp.add_argument("--all", action="store_true"); rp.set_defaults(fn=cmd_reports)
+    sub.add_parser("quizcheck").set_defaults(fn=cmd_quizcheck)
     rs = sub.add_parser("resolve"); rs.add_argument("id", type=int); rs.set_defaults(fn=cmd_resolve)
     a = p.parse_args()
     if a.cmd == "approve" and not (a.all or a.slug):

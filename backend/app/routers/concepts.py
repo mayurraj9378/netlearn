@@ -8,10 +8,12 @@ from ..models import Concept
 from ..schemas import ConceptBrief, ConceptDetail, SearchHit
 from ..search import search_ranked
 from ..semantic import ai_match
+from .quiz import router as quiz_router
 from .reports import router as reports_router
 
 router = APIRouter(prefix="/api", tags=["concepts"])
 router.include_router(reports_router)
+router.include_router(quiz_router)
 
 
 @router.get("/concepts", response_model=list[ConceptBrief])
