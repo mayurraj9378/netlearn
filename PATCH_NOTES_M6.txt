@@ -1,0 +1,16 @@
+M6: user accounts, saved progress, bookmarks, learning paths.  APPLY AFTER M7 AND M5 (this patch builds on them).
+
+NEW:      backend/app/{security,deps,paths}.py, backend/app/routers/{auth,me,paths}.py, backend/content/paths.json,
+          backend/tests/test_accounts.py, frontend/src/auth/{token.js,AuthContext.jsx},
+          frontend/src/components/{AuthDialog,LearningPage}.jsx
+REPLACED: .gitignore (adds backend/.secret_key), backend/requirements.txt (adds PyJWT), backend/manage.py,
+          backend/app/{models,schemas,config,main}.py, backend/app/routers/reports.py, backend/tests/conftest.py,
+          frontend/src/{api.js,App.jsx,main.jsx}, frontend/src/components/ConceptView.jsx, frontend/src/visuals/progress.js
+NOT touched: .env, your lessons, quizzes. Existing database tables are not changed; new tables are created automatically.
+
+A NEW LIBRARY IS NEEDED (PyJWT), so the backend must be REBUILT, not only restarted:
+    docker compose up -d --build backend
+    docker compose restart frontend
+
+Optional .env setting: SECRET_KEY=<long random text>. If you leave it out, a random key is created once in backend/.secret_key (never commit it).
+Owner commands:  manage.py users | manage.py setpassword you@mail.com | manage.py pathcheck | manage.py reports

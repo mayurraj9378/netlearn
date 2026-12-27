@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getRelated } from '../api'
+import { useAuth } from '../auth/AuthContext'
 import Diagram from './Diagram'
 import Interactive from './Interactive'
 import LevelBadge from './LevelBadge'
@@ -21,6 +22,7 @@ const Section = ({ title, onFlag, children }) => (
 
 export default function ConceptView({ concept, onSelect, onQuiz }) {
   const [related, setRelated] = useState([])
+  const { bookmarks, completed, toggleBookmark, toggleCompleted } = useAuth()
   const [dialog, setDialog] = useState(null)
 
   useEffect(() => {
@@ -41,7 +43,17 @@ export default function ConceptView({ concept, onSelect, onQuiz }) {
         <LevelBadge level={concept.level} />
       </div>
       <h2 className="mb-2 text-2xl font-bold">{concept.title}</h2>
-      <p className="mb-6 text-slate-300">{concept.summary}</p>
+      <p className="mb-4 text-slate-300">{concept.summary}</p>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <button onClick={() => toggleBookmark(concept.slug)} aria-pressed={bookmarks.has(concept.slug)}
+          className={`rounded border px-3 py-1 text-sm ${bookmarks.has(concept.slug) ? 'border-amber-600 bg-amber-950 text-amber-300' : 'border-slate-700 text-slate-300 hover:border-slate-500'}`}>
+          {bookmarks.has(concept.slug) ? '★ Saved' : '☆ Save lesson'}
+        </button>
+        <button onClick={() => toggleCompleted(concept.slug)} aria-pressed={completed.has(concept.slug)}
+          className={`rounded border px-3 py-1 text-sm ${completed.has(concept.slug) ? 'border-emerald-600 bg-emerald-950 text-emerald-300' : 'border-slate-700 text-slate-300 hover:border-slate-500'}`}>
+          {completed.has(concept.slug) ? '✓ Completed' : 'Mark as completed'}
+        </button>
+      </div>
       <Section title="Theory" onFlag={() => setDialog({ section: 'theory' })}>
         <Markdown breaks>{concept.theory}</Markdown>
       </Section>

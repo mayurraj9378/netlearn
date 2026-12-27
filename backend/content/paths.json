@@ -1,0 +1,20 @@
+[
+  {"id": "foundations", "title": "Networking foundations", "level": "beginner",
+   "description": "Start here. How data is organised in layers, how devices are addressed and how a local network works.",
+   "lessons": ["osi-model", "tcp-ip-model", "ipv4-addressing", "subnetting-cidr", "mac-addresses-and-arp", "ethernet-and-switching", "ip-routing-basics"]},
+  {"id": "web", "title": "How the web works", "level": "beginner",
+   "description": "Follow one page load from the name lookup to the encrypted response.",
+   "lessons": ["dns-resolution", "tcp-three-way-handshake", "http-and-https", "tls-handshake"]},
+  {"id": "addressing", "title": "Addressing and subnetting", "level": "intermediate",
+   "description": "Master IPv4 and IPv6 addresses, subnets, address assignment and translation.",
+   "lessons": ["ipv4-addressing", "subnetting-cidr", "dhcp", "nat-and-pat", "ipv6-basics"]},
+  {"id": "switching-routing", "title": "Switching and routing", "level": "intermediate",
+   "description": "From switches and VLANs to dynamic routing between networks.",
+   "lessons": ["ethernet-and-switching", "vlans-and-trunking", "ip-routing-basics", "icmp-ping-traceroute", "ospf", "bgp-basics"]},
+  {"id": "transport", "title": "Transport layer deep dive", "level": "intermediate",
+   "description": "How TCP and UDP deliver data, and how TCP adapts to a busy network.",
+   "lessons": ["tcp-vs-udp", "tcp-three-way-handshake", "tcp-flow-and-congestion-control"]},
+  {"id": "security", "title": "Network security essentials", "level": "intermediate",
+   "description": "Protect traffic and networks: firewalls, encryption, VPNs and Wi-Fi security.",
+   "lessons": ["firewalls-and-acls", "nat-and-pat", "tls-handshake", "vpn-basics", "wifi-basics"]}
+]

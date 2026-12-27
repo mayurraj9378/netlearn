@@ -12,6 +12,9 @@
   python manage.py reports --all             # include resolved ones
   python manage.py resolve 3                 # mark report 3 as fixed
   python manage.py quizcheck                 # validate content/quizzes.json after you edit it
+  python manage.py pathcheck                 # validate content/paths.json after you edit it
+  python manage.py users                     # who has signed up
+  python manage.py setpassword you@mail.com  # set a new password for a user (asks for it, nothing is shown)
 """
 import argparse
 import sys
@@ -25,7 +28,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 
 from app.db import Base, SessionLocal, engine
-from app.models import LessonReport
+from app.models import LessonReport, QuizResult, ReportAuthor, User
 
 
 def status(slug: str) -> str:
@@ -98,13 +101,17 @@ def cmd_reports(a):
         if not a.all:
             stmt = stmt.where(LessonReport.status == "open")
         rows = db.scalars(stmt).all()
+        db_reporters = dict(db.execute(select(ReportAuthor.report_id, User.email).join(User, User.id == ReportAuthor.user_id)).all())
     if not rows:
         print("No reports." if a.all else "No open reports.")
         return
     for r in rows:
         where = r.section + (f" (step {r.step})" if r.step else "")
         print(f"#{r.id} [{r.status}] {r.concept_slug} / {where}  {r.created_at:%Y-%m-%d %H:%M}")
+        who = db_reporters.get(r.id)
         print(f"    {r.message}")
+        if who:
+            print(f"    from: {who}")
         if r.context:
             print(f"    context: {r.context[:300]}")
         print()
@@ -135,6 +142,55 @@ def cmd_quizcheck(_):
         sys.exit(1)
 
 
+def cmd_pathcheck(_):
+    from app import paths
+    from app.models import Concept
+
+    with SessionLocal() as db:
+        known = set(db.scalars(select(Concept.slug)).all())
+    data = paths.load()
+    errors = paths.validate(data, known)
+    for e in errors:
+        print("PROBLEM:", e)
+    print(f"{len(data)} paths, {len(errors)} problem(s)")
+    if errors:
+        sys.exit(1)
+
+
+def cmd_users(_):
+    Base.metadata.create_all(engine)
+    with SessionLocal() as db:
+        rows = db.scalars(select(User).order_by(User.created_at)).all()
+        quizzes = {}
+        for r in db.scalars(select(QuizResult)):
+            quizzes[r.user_id] = quizzes.get(r.user_id, 0) + 1
+    if not rows:
+        print("No users yet.")
+    for u in rows:
+        print(f"#{u.id}  {u.email:35} {u.name:20} joined {u.created_at:%Y-%m-%d}  quizzes taken: {quizzes.get(u.id, 0)}")
+    print(f"{len(rows)} user(s)")
+
+
+def cmd_setpassword(a):
+    import getpass
+
+    from app.security import hash_password
+
+    email = a.email.strip().lower()
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == email))
+        if not user:
+            sys.exit(f"No user with email {email}")
+        pw = getpass.getpass("New password (8 or more characters): ")
+        if len(pw) < 8 or len(pw) > 128:
+            sys.exit("The password must be 8 to 128 characters.")
+        if pw != getpass.getpass("Type it again: "):
+            sys.exit("The two passwords are different. Nothing was changed.")
+        user.password_hash = hash_password(pw)
+        db.commit()
+    print("Password changed for", email)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -152,6 +208,9 @@ def main():
     sub.add_parser("publish").set_defaults(fn=cmd_publish)
     rp = sub.add_parser("reports"); rp.add_argument("--all", action="store_true"); rp.set_defaults(fn=cmd_reports)
     sub.add_parser("quizcheck").set_defaults(fn=cmd_quizcheck)
+    sub.add_parser("pathcheck").set_defaults(fn=cmd_pathcheck)
+    sub.add_parser("users").set_defaults(fn=cmd_users)
+    sp = sub.add_parser("setpassword"); sp.add_argument("email"); sp.set_defaults(fn=cmd_setpassword)
     rs = sub.add_parser("resolve"); rs.add_argument("id", type=int); rs.set_defaults(fn=cmd_resolve)
     a = p.parse_args()
     if a.cmd == "approve" and not (a.all or a.slug):

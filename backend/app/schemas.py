@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ConceptBrief(BaseModel):
@@ -78,3 +78,115 @@ class QuizSummary(BaseModel):
     slug: str
     title: str
     count: int
+
+
+# ---------------------------------------------------------------- accounts and progress
+import re as _re  # noqa: E402
+
+_EMAIL = _re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
+
+
+def _clean_email(value: str) -> str:
+    value = value.strip().lower()
+    if len(value) > 254 or not _EMAIL.match(value):
+        raise ValueError("Enter a valid email address")
+    return value
+
+
+class RegisterIn(BaseModel):
+    email: str
+    password: str = Field(min_length=8, max_length=128)
+    name: str = Field(default="", max_length=60)
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v):
+        return _clean_email(v)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v):
+        return " ".join(v.split())
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v):
+        return _clean_email(v)
+
+
+class DeleteAccountIn(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    email: str
+    name: str
+
+
+class TokenOut(BaseModel):
+    token: str
+    user: UserOut
+
+
+class DrillOut(BaseModel):
+    attempts: int = 0
+    correct: int = 0
+    streak: int = 0
+    bestStreak: int = 0
+
+
+class QuizEntry(BaseModel):
+    best: int
+    last: int
+    total: int
+    attempts: int
+    at: str
+
+
+class ProgressOut(BaseModel):
+    drill: DrillOut
+    quizzes: dict[str, QuizEntry]
+    bookmarks: list[str]
+    completed: list[str]
+
+
+class QuizResultIn(BaseModel):
+    slug: str = Field(min_length=1, max_length=120)
+    score: int = Field(ge=0, le=30)
+    total: int = Field(ge=1, le=30)
+
+
+class DrillIn(BaseModel):
+    correct: bool
+
+
+class ImportQuiz(BaseModel):
+    best: int = Field(ge=0, le=30)
+    last: int = Field(ge=0, le=30)
+    total: int = Field(ge=1, le=30)
+    attempts: int = Field(ge=1, le=10000)
+
+
+class ImportIn(BaseModel):
+    drill: DrillOut = DrillOut()
+    quizzes: dict[str, ImportQuiz] = Field(default_factory=dict, max_length=60)
+
+
+class PathLesson(BaseModel):
+    slug: str
+    title: str
+
+
+class LearningPath(BaseModel):
+    id: str
+    title: str
+    level: str
+    description: str
+    lessons: list[PathLesson]

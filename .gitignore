@@ -1,5 +1,24 @@
+# Secrets: never commit these
 .env
+.env.*
+!.env.example
+backend/.secret_key
+.secret_key
+
+# Python
 __pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
 node_modules/
 dist/
+
+# Local databases and OS/editor files
 *.db
+*.sqlite3
+.DS_Store
+Thumbs.db
+.vscode/

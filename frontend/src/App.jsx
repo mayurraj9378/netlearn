@@ -2,18 +2,21 @@ import { useEffect, useMemo, useState } from 'react'
 import { getConcept, listConcepts } from './api'
 import SearchBar from './components/SearchBar'
 import ConceptView from './components/ConceptView'
+import { useAuth } from './auth/AuthContext'
+import LearningPage from './components/LearningPage'
 import Practice from './components/Practice'
 import TutorChat from './components/TutorChat'
 
 const selectCls = 'w-full rounded bg-slate-800 px-2 py-1 text-sm'
 
 export default function App() {
+  const { user, completed, openAuth, logout } = useAuth()
   const [concepts, setConcepts] = useState([])
   const [current, setCurrent] = useState(null)
   const [error, setError] = useState('')
   const [category, setCategory] = useState('all')
   const [level, setLevel] = useState('all')
-  const [mode, setMode] = useState('learn')   // learn | practice
+  const [mode, setMode] = useState('learn')   // learn | practice | learning
   const [quizSlug, setQuizSlug] = useState(null)
 
   const open = (slug) =>
@@ -45,18 +48,34 @@ export default function App() {
         <h1 className="text-xl font-bold text-sky-400">NetLearn</h1>
         <SearchBar onSelect={open} />
         <nav className="ml-auto flex gap-1">
-          {[['learn', 'Learn'], ['practice', 'Practice']].map(([m, label]) => (
+          {[['learn', 'Learn'], ['practice', 'Practice'], ['learning', 'My learning']].map(([m, label]) => (
             <button key={m} onClick={() => { setMode(m); if (m === 'practice') setQuizSlug(null) }}
               className={`rounded px-3 py-1 text-sm font-medium ${mode === m ? 'bg-sky-700 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
               {label}
             </button>
           ))}
+          <span className="mx-1 w-px bg-slate-800" />
+          {user ? (
+            <>
+              <span className="self-center px-2 text-sm text-slate-400" title={user.email}>{user.name}</span>
+              <button onClick={logout} className="rounded px-3 py-1 text-sm text-slate-300 hover:bg-slate-800">Log out</button>
+            </>
+          ) : (
+            <>
+              <button onClick={() => openAuth('login')} className="rounded px-3 py-1 text-sm text-slate-300 hover:bg-slate-800">Log in</button>
+              <button onClick={() => openAuth('register')} className="rounded bg-sky-600 px-3 py-1 text-sm font-medium hover:bg-sky-500">Sign up</button>
+            </>
+          )}
         </nav>
       </header>
       {error && <div className="bg-red-900 px-6 py-2 text-sm">API error: {error}</div>}
-      {mode === 'practice' ? (
+      {mode === 'learning' ? (
         <main className="min-h-0 flex-1 overflow-auto p-8">
-          <Practice key={quizSlug || 'practice'} initialQuiz={quizSlug} onOpenLesson={open} />
+          <LearningPage onOpenLesson={open} />
+        </main>
+      ) : mode === 'practice' ? (
+        <main className="min-h-0 flex-1 overflow-auto p-8">
+          <Practice key={`${user?.id || 'guest'}-${quizSlug || 'practice'}`} initialQuiz={quizSlug} onOpenLesson={open} />
         </main>
       ) : (
       <main className="grid min-h-0 flex-1 grid-cols-[16rem_1fr_24rem]">
@@ -81,7 +100,7 @@ export default function App() {
                 <button key={c.slug} onClick={() => open(c.slug)}
                   className={`block w-full rounded px-2 py-1 text-left text-sm hover:bg-slate-800 ${
                     current?.slug === c.slug ? 'bg-slate-800 text-sky-300' : ''}`}>
-                  {c.title}
+                  {completed.has(c.slug) ? '✓ ' : ''}{c.title}
                 </button>
               ))}
             </div>

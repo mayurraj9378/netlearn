@@ -1,4 +1,7 @@
-// Practice progress. Stored in this browser only (localStorage) until user accounts arrive in M6.
+// Practice progress. Guests: stored in this browser (localStorage). Logged-in users: also saved to their account.
+import { postDrillAnswer, postQuizResult, resetMyProgress } from '../api.js'
+import { getToken } from '../auth/token.js'
+
 const KEY = 'netlearn:progress:v1'
 
 export const emptyProgress = () => ({
@@ -35,6 +38,30 @@ function save(p) {
   return p
 }
 
-export const recordDrill = (correct) => save(applyDrill(loadProgress(), correct))
-export const recordQuiz = (slug, score, total) => save(applyQuiz(loadProgress(), slug, score, total))
-export const resetProgress = () => save(emptyProgress())
+// Logged-in users: every result is also sent to the server (fire and forget; the local copy keeps working offline).
+function push(call) {
+  if (getToken()) call().catch(() => {})
+}
+
+export const recordDrill = (correct) => {
+  const p = save(applyDrill(loadProgress(), correct))
+  push(() => postDrillAnswer(correct))
+  return p
+}
+export const recordQuiz = (slug, score, total) => {
+  const p = save(applyQuiz(loadProgress(), slug, score, total))
+  push(() => postQuizResult(slug, score, total))
+  return p
+}
+export const resetProgress = () => {
+  const p = save(emptyProgress())
+  push(() => resetMyProgress())
+  return p
+}
+
+/** Used on log out, so the next person on this browser starts clean. Does not touch the server. */
+export const clearLocalProgress = () => save(emptyProgress())
+
+/** Used after log in: the account on the server is the truth, the browser keeps a copy for display. */
+export const replaceLocalProgress = (server) =>
+  save({ ...emptyProgress(), drill: { ...emptyProgress().drill, ...(server.drill || {}) }, quizzes: server.quizzes || {} })

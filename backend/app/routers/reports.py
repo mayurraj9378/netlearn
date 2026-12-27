@@ -7,7 +7,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import Concept, LessonReport
+from ..deps import get_optional_user
+from ..models import Concept, LessonReport, ReportAuthor, User
 from ..schemas import ReportCreate, ReportReceipt
 
 router = APIRouter()
@@ -28,7 +29,9 @@ def _check_rate_limit(client: str) -> None:
 
 
 @router.post("/concepts/{slug}/reports", response_model=ReportReceipt, status_code=201)
-def create_report(slug: str, body: ReportCreate, request: Request, db: Session = Depends(get_db)):
+def create_report(
+    slug: str, body: ReportCreate, request: Request, db: Session = Depends(get_db), user: User | None = Depends(get_optional_user)
+):
     if not db.scalar(select(Concept.id).where(Concept.slug == slug)):
         raise HTTPException(404, "Concept not found")
     _check_rate_limit(request.client.host if request.client else "unknown")
@@ -38,4 +41,7 @@ def create_report(slug: str, body: ReportCreate, request: Request, db: Session =
     )
     db.add(report)
     db.commit()
+    if user is not None:
+        db.add(ReportAuthor(report_id=report.id, user_id=user.id))
+        db.commit()
     return ReportReceipt(id=report.id)
