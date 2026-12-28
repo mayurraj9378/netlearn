@@ -14,3 +14,12 @@ def cheap_password_hashing(monkeypatch):
     from app import security
 
     monkeypatch.setattr(security, "_N", 2**10)
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits():
+    """Rate limits are kept in memory for the whole test run, so every test starts with empty counters."""
+    from app.routers import auth, concepts, tutor
+
+    for limiter in (tutor.guest_limit, tutor.user_limit, concepts.smart_limit, auth.register_limit, auth.login_limit, auth.delete_limit):
+        limiter.reset()

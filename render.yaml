@@ -1,0 +1,28 @@
+# Render "Blueprint": describes the API service so it can be created with a few clicks.
+# The database lives on Neon, and the website on Netlify (see DEPLOY.md).
+services:
+  - type: web
+    name: netlearn-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY            # Render generates a long random value once and keeps it
+        generateValue: true
+      - key: DATABASE_URL          # you paste the Neon connection string
+        sync: false
+      - key: CORS_ORIGINS          # you paste your Netlify address, e.g. https://netlearn.netlify.app
+        sync: false
+      - key: GROQ_API_KEY          # you paste a NEW Groq key
+        sync: false
+      - key: GEMINI_API_KEY        # optional
+        sync: false
+      - key: ADMIN_USER_IDS        # set after you create your own account, e.g. 1
+        sync: false
+      - key: LLM_MODEL
+        value: groq/openai/gpt-oss-120b

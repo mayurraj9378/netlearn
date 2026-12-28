@@ -1,5 +1,8 @@
 import { clearToken, getToken } from './auth/token.js'
 
+// On the live site the API is on another address (set VITE_API_BASE when building). Locally this stays empty.
+const BASE = String(import.meta.env?.VITE_API_BASE || '').replace(/\/+$/, '')
+
 let onUnauthorized = () => {}
 /** Called when the server says the saved login is no longer valid (expired token). */
 export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn }
@@ -7,7 +10,7 @@ export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn }
 async function req(path, options = {}, { noAuth = false } = {}) {
   const token = noAuth ? null : getToken()
   const headers = { ...(options.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) }
-  const res = await fetch(path, { ...options, headers })
+  const res = await fetch(BASE + path, { ...options, headers })
   if (!res.ok) {
     if (res.status === 401 && token) { clearToken(); onUnauthorized() }
     let msg = res.statusText
@@ -50,3 +53,10 @@ export const removeBookmark = (slug) => req(`/api/me/bookmarks/${slug}`, { metho
 export const markCompleted = (slug) => req(`/api/me/completed/${slug}`, { method: 'PUT' })
 export const unmarkCompleted = (slug) => req(`/api/me/completed/${slug}`, { method: 'DELETE' })
 export const listPaths = () => req('/api/paths')
+
+// ---- admin (the server refuses these unless the account is listed in ADMIN_USER_IDS)
+export const adminSummary = () => req('/api/admin/summary')
+export const adminReports = (status = 'open') => req(`/api/admin/reports?status=${status}`)
+export const adminResolveReport = (id) => req(`/api/admin/reports/${id}/resolve`, { method: 'POST' })
+export const adminReopenReport = (id) => req(`/api/admin/reports/${id}/reopen`, { method: 'POST' })
+export const adminUsers = () => req('/api/admin/users')

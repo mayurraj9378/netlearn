@@ -3,6 +3,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..db import get_db
 from ..deps import RateLimiter, get_current_user
 from ..models import Bookmark, CompletedLesson, DrillStat, QuizResult, ReportAuthor, User
@@ -14,6 +15,10 @@ router = APIRouter(prefix="/auth", tags=["accounts"])
 register_limit = RateLimiter(limit=10, window=3600)    # new accounts per visitor per hour
 login_limit = RateLimiter(limit=8, window=600)         # login tries per visitor and email per 10 minutes
 delete_limit = RateLimiter(limit=5, window=600)
+
+
+def _user_out(user: User) -> UserOut:
+    return UserOut(id=user.id, email=user.email, name=user.name, is_admin=user.id in settings.admin_ids)
 
 
 def _ip(request: Request) -> str:
@@ -32,7 +37,7 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
     except IntegrityError:           # two sign-ups with the same email at the same moment
         db.rollback()
         raise HTTPException(409, "An account with this email already exists. Try logging in.")
-    return TokenOut(token=create_token(user.id), user=UserOut.model_validate(user))
+    return TokenOut(token=create_token(user.id), user=_user_out(user))
 
 
 @router.post("/login", response_model=TokenOut)
@@ -46,12 +51,12 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     if not verify_password(body.password, user.password_hash):
         raise HTTPException(401, "Incorrect email or password.")
     login_limit.reset(key)
-    return TokenOut(token=create_token(user.id), user=UserOut.model_validate(user))
+    return TokenOut(token=create_token(user.id), user=_user_out(user))
 
 
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
-    return user
+    return _user_out(user)
 
 
 @router.post("/delete-account", status_code=204)

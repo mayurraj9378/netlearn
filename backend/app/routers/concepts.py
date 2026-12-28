@@ -1,9 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..aliases import RELATED
+from ..config import settings
 from ..db import get_db
+from ..deps import RateLimiter
 from ..models import Concept
 from ..schemas import ConceptBrief, ConceptDetail, SearchHit
 from ..search import search_ranked
@@ -14,6 +16,8 @@ from .reports import router as reports_router
 router = APIRouter(prefix="/api", tags=["concepts"])
 router.include_router(reports_router)
 router.include_router(quiz_router)
+
+smart_limit = RateLimiter(limit=settings.smart_search_per_hour, window=3600)
 
 
 @router.get("/concepts", response_model=list[ConceptBrief])
@@ -52,6 +56,7 @@ def related(slug: str, db: Session = Depends(get_db)):
 
 @router.get("/search", response_model=list[SearchHit])
 def search(
+    request: Request,
     q: str = Query(min_length=1, max_length=200),
     smart: bool = False,
     db: Session = Depends(get_db),
@@ -59,6 +64,7 @@ def search(
     res = search_ranked(db, q)
     hits = [SearchHit.model_validate(c) for c in res.items[:10]]
     if smart and (not res.items or not res.strong):
+        smart_limit.check(request.client.host if request.client else "unknown", "Too many AI searches this hour. Normal search still works.")
         ai = ai_match(db, q)
         if ai:
             ai_hits = [SearchHit.model_validate(c).model_copy(update={"via": "ai"}) for c in ai]

@@ -1,0 +1,11 @@
+M8: deployment kit. APPLY AFTER M6.
+
+NEW:      render.yaml, netlify.toml, DEPLOY.md, .github/workflows/ci.yml, backend/.dockerignore,
+          backend/app/routers/admin.py, backend/tests/test_deploy.py, frontend/src/components/AdminPage.jsx
+REPLACED: .env.example, backend/Dockerfile, backend/app/{config,db,main,deps,schemas}.py,
+          backend/app/routers/{auth,tutor,concepts}.py, backend/tests/conftest.py,
+          frontend/src/{api.js,App.jsx}, frontend/src/components/LearningPage.jsx
+NOT touched: your real .env, your lessons, quizzes, paths. No new libraries. No database change.
+
+After extracting (local):  docker compose restart backend frontend
+Then follow DEPLOY.md to go live.

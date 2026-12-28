@@ -3,6 +3,7 @@ import { getConcept, listConcepts } from './api'
 import SearchBar from './components/SearchBar'
 import ConceptView from './components/ConceptView'
 import { useAuth } from './auth/AuthContext'
+import AdminPage from './components/AdminPage'
 import LearningPage from './components/LearningPage'
 import Practice from './components/Practice'
 import TutorChat from './components/TutorChat'
@@ -18,6 +19,8 @@ export default function App() {
   const [level, setLevel] = useState('all')
   const [mode, setMode] = useState('learn')   // learn | practice | learning
   const [quizSlug, setQuizSlug] = useState(null)
+  const [loaded, setLoaded] = useState(false)
+  const [slow, setSlow] = useState(false)   // true when the server takes long to answer
 
   const open = (slug) =>
     getConcept(slug)
@@ -25,9 +28,11 @@ export default function App() {
       .catch((e) => setError(e.message))
 
   useEffect(() => {
-    listConcepts().then(setConcepts).catch((e) => setError(e.message))
+    listConcepts().then((c) => { setConcepts(c); setLoaded(true) }).catch((e) => setError(e.message))
+    const t = setTimeout(() => setSlow(true), 4000)
     const slug = window.location.hash.slice(1)  // deep link: http://localhost:5173/#dns-resolution
     if (slug) open(slug)
+    return () => clearTimeout(t)
   }, [])
 
   const categories = useMemo(() => [...new Set(concepts.map((c) => c.category))].sort(), [concepts])
@@ -48,7 +53,7 @@ export default function App() {
         <h1 className="text-xl font-bold text-sky-400">NetLearn</h1>
         <SearchBar onSelect={open} />
         <nav className="ml-auto flex gap-1">
-          {[['learn', 'Learn'], ['practice', 'Practice'], ['learning', 'My learning']].map(([m, label]) => (
+          {[['learn', 'Learn'], ['practice', 'Practice'], ['learning', 'My learning'], ...(user?.is_admin ? [['admin', 'Admin']] : [])].map(([m, label]) => (
             <button key={m} onClick={() => { setMode(m); if (m === 'practice') setQuizSlug(null) }}
               className={`rounded px-3 py-1 text-sm font-medium ${mode === m ? 'bg-sky-700 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
               {label}
@@ -68,8 +73,17 @@ export default function App() {
           )}
         </nav>
       </header>
+      {slow && !loaded && !error && (
+        <div role="status" className="bg-amber-900 px-6 py-2 text-sm text-amber-100">
+          Waking up the server. Free hosting sleeps when nobody is using it, so the first visit can take up to a minute.
+        </div>
+      )}
       {error && <div className="bg-red-900 px-6 py-2 text-sm">API error: {error}</div>}
-      {mode === 'learning' ? (
+      {mode === 'admin' && user?.is_admin ? (
+        <main className="min-h-0 flex-1 overflow-auto p-8">
+          <AdminPage onOpenLesson={open} />
+        </main>
+      ) : mode === 'learning' ? (
         <main className="min-h-0 flex-1 overflow-auto p-8">
           <LearningPage onOpenLesson={open} />
         </main>

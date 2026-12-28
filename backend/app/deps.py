@@ -46,3 +46,12 @@ class RateLimiter:
             self.hits.clear()
         else:
             self.hits.pop(key, None)
+
+
+def get_admin_user(user: User = Depends(get_current_user)) -> User:
+    """Only accounts whose ID is listed in ADMIN_USER_IDS (set on the server) may use the admin API."""
+    from .config import settings
+
+    if user.id not in settings.admin_ids:
+        raise HTTPException(403, "Admins only.")
+    return user

@@ -123,7 +123,8 @@ export default function LearningPage({ onOpenLesson }) {
 
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-sky-400">Account</h3>
           <div className={card}>
-            <div className="mb-3 text-sm text-slate-300">Signed in as <b>{user.email}</b></div>
+            <div className="mb-1 text-sm text-slate-300">Signed in as <b>{user.email}</b></div>
+            <div className="mb-3 text-xs text-slate-500">Account ID: {user.id}{user.is_admin ? ' · administrator' : ''}</div>
             <div className="flex flex-wrap items-center gap-2">
               <button onClick={logout} className="rounded bg-slate-800 px-4 py-2 text-sm hover:bg-slate-700">Log out</button>
               {!confirming && <button onClick={() => setConfirming(true)} className="text-xs text-slate-500 hover:text-red-300">Delete my account</button>}

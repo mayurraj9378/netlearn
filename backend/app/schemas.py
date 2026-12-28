@@ -128,6 +128,7 @@ class UserOut(BaseModel):
     id: int
     email: str
     name: str
+    is_admin: bool = False
 
 
 class TokenOut(BaseModel):
@@ -190,3 +191,36 @@ class LearningPath(BaseModel):
     level: str
     description: str
     lessons: list[PathLesson]
+
+
+class AdminSummary(BaseModel):
+    users: int
+    users_last_7_days: int
+    open_reports: int
+    resolved_reports: int
+    quiz_attempts: int
+    drill_answers: int
+    lessons: int
+    bookmarks: int
+    completed_lessons: int
+
+
+class AdminReport(BaseModel):
+    id: int
+    slug: str
+    section: str
+    step: int | None
+    message: str
+    context: str
+    status: str
+    created_at: str
+    reporter: str | None
+
+
+class AdminUser(BaseModel):
+    id: int
+    email: str
+    name: str
+    created_at: str
+    quizzes_taken: int
+    is_admin: bool
