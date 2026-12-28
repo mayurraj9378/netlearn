@@ -30,7 +30,7 @@ export default function App() {
   useEffect(() => {
     listConcepts().then((c) => { setConcepts(c); setLoaded(true) }).catch((e) => setError(e.message))
     const t = setTimeout(() => setSlow(true), 4000)
-    const slug = window.location.hash.slice(1)  // deep link: http://localhost:5173/#dns-resolution
+    const slug = window.location.hash.slice(1)  // deep link: /#dns-resolution
     if (slug) open(slug)
     return () => clearTimeout(t)
   }, [])
